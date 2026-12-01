@@ -10,6 +10,7 @@ import {
   IBM_Plex_Sans,
   Outfit,
 } from 'next/font/google';
+import NextTopLoader from 'nextjs-toploader';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import './globals.css';
@@ -46,6 +47,7 @@ export const metadata: Metadata = {
   title: 'CRM',
   description: 'Lead management, pipelines, follow-ups and WhatsApp.',
   manifest: '/manifest.webmanifest',
+  icons: { icon: '/brand/hth-mark.svg', apple: '/brand/hth-mark.svg' },
   appleWebApp: { capable: true, statusBarStyle: 'default' },
 };
 
@@ -53,7 +55,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#4F46E5',
+  themeColor: '#1B1F2A',
 };
 
 export default async function RootLayout({
@@ -68,6 +70,7 @@ export default async function RootLayout({
       className={[plusJakarta, dmSans, jetbrainsMono, inter, manrope, poppins, nunito, plex, outfit].map((f) => f.variable).join(" ")}
     >
       <body suppressHydrationWarning className="min-h-dvh bg-background text-foreground antialiased">
+        <NextTopLoader color="var(--brand-accent)" height={2} showSpinner={false} shadow={false} crawlSpeed={180} />
         <NextIntlClientProvider locale="en" messages={messages}>
           {children}
         </NextIntlClientProvider>

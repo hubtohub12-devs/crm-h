@@ -3,6 +3,8 @@
 import { useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { readBrandCache, type BrandCache } from '@/lib/theme/brand-cache';
+import { HthLoader } from '@/components/brand/HthLoader';
+import { isHthBrand } from '@/components/brand/HthLogo';
 
 const noop = () => () => {};
 let cached: BrandCache | null | undefined;
@@ -13,6 +15,14 @@ export function BootSplash() {
   const t = useTranslations('common');
   // Server and first paint: neutral; then the cached brand from this device.
   const brand = useSyncExternalStore(noop, getCache, () => null);
+  // HTH house brand (or a first visit with nothing cached): the animated HTH mark.
+  if (!brand || isHthBrand(brand.logoUrl)) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-background" aria-busy="true" role="status" aria-label={t('loading')}>
+        <HthLoader />
+      </div>
+    );
+  }
   return (
     <div
       className="grid min-h-dvh place-items-center bg-background"

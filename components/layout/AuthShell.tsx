@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { useBranding } from '@/lib/theme/BrandingProvider';
 import { cn } from '@/lib/utils';
+import { HthMark, HthWordmark, isHthBrand } from '@/components/brand/HthLogo';
 
 export interface AuthStep {
   title: string;
@@ -13,6 +14,7 @@ export interface AuthStep {
 function Logo({ size = 'md' }: { size?: 'md' | 'lg' }) {
   const { branding } = useBranding();
   const box = size === 'lg' ? 'size-12 text-lg rounded-2xl' : 'size-10 text-sm rounded-xl';
+  if (isHthBrand(branding.logoUrl)) return <HthMark className={box} />;
   return branding.logoUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={branding.logoUrl} alt="" className={cn(box, 'object-contain')} />
@@ -58,18 +60,22 @@ export function AuthShell({
       <aside className="relative hidden overflow-hidden bg-brand-ink text-white lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-14">
         {/* Depth: soft light and shade layered on the brand color. */}
         {/* Deep brand shade keeps white text legible for any partner color; the brand color glows on top. */}
-        <div aria-hidden="true" className="pointer-events-none absolute -start-40 -top-40 size-[34rem] rounded-full bg-brand opacity-70 blur-[120px]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-52 -end-40 size-[30rem] rounded-full bg-brand opacity-50 blur-[120px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -start-40 -top-40 size-[34rem] rounded-full bg-brand-accent opacity-25 blur-[120px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-52 -end-40 size-[30rem] rounded-full bg-brand-accent opacity-15 blur-[120px]" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.08)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_75%)]" />
         <div aria-hidden="true" className="pointer-events-none absolute -end-24 top-1/3 size-80 rounded-full border border-current opacity-10" />
         <div aria-hidden="true" className="pointer-events-none absolute -end-10 top-[42%] size-48 rounded-full border border-current opacity-10" />
 
-        <div className="relative flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-2xl bg-white/15 font-heading text-base font-bold ring-1 ring-white/25 backdrop-blur">
-            {branding.logoText.slice(0, 2)}
-          </span>
-          <span className="font-heading text-lg font-semibold tracking-tight">{branding.appName}</span>
-        </div>
+        {isHthBrand(branding.logoUrl) ? (
+          <div className="relative"><HthWordmark tone="light" /></div>
+        ) : (
+          <div className="relative flex items-center gap-3">
+            <span className="grid size-11 place-items-center rounded-2xl bg-white/15 font-heading text-base font-bold ring-1 ring-white/25 backdrop-blur">
+              {branding.logoText.slice(0, 2)}
+            </span>
+            <span className="font-heading text-lg font-semibold tracking-tight">{branding.appName}</span>
+          </div>
+        )}
 
         <div className="relative max-w-md">
           <h2 className="font-heading text-[34px] leading-[1.15] font-bold tracking-tight xl:text-[40px]">{panelTitle}</h2>

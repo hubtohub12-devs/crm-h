@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { BootSplash } from '@/components/layout/BootSplash';
+import { SmoothScroll } from '@/components/providers/SmoothScroll';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { makeQueryClient } from '@/lib/query-client';
@@ -65,6 +66,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         <SessionProvider>{children}</SessionProvider>
       </TooltipProvider>
       <Toaster />
+      <SmoothScroll />
     </QueryClientProvider>
   );
 }

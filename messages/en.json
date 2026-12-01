@@ -166,6 +166,7 @@
     "needHelp": "Need help signing in?",
     "whatsapp": "WhatsApp",
     "demoHint": "Demo mode: sign in as sarah@example.com with password demo1234.",
+    "useDemo": "Use demo account",
     "resendIn": "Send again in {seconds}s",
     "checkSpam": "Can't find it? Check Spam, Promotions or All Mail, and search for “Confirm your signup”."
   },

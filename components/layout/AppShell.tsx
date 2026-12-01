@@ -20,6 +20,7 @@ import { Avatar } from '@/components/crm/badges';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { NAV, isActive, moduleForPath, type NavItem } from './nav';
+import { HthMark, isHthBrand } from '@/components/brand/HthLogo';
 import { NotificationBell } from './NotificationBell';
 import { GlobalSearch } from './GlobalSearch';
 import { ImpersonationBar, OfflineBanner, ReadOnlyBanner, SignInAsBar } from './Banners';
@@ -33,6 +34,7 @@ function useNavItems(): NavItem[] {
 function BrandMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
   const { branding } = useBranding();
   const box = size === 'sm' ? 'size-8 text-xs' : 'size-9 text-sm';
+  if (isHthBrand(branding.logoUrl)) return <HthMark className={box} />;
   return branding.logoUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={branding.logoUrl} alt="" className={cn(box, 'rounded-lg object-contain')} />
@@ -141,7 +143,7 @@ function Sidebar({ items }: { items: NavItem[] }) {
   return (
     <aside className="relative sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-sidebar text-sidebar-fg/80 lg:flex">
       {/* Soft brand glow at the top of the rail. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(120%_80%_at_0%_0%,color-mix(in_oklab,var(--brand-primary)_35%,transparent),transparent_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(110%_70%_at_0%_0%,color-mix(in_oklab,var(--brand-accent)_16%,transparent),transparent_70%)]" />
       <div className="relative flex h-16 items-center gap-3 px-4">
         <BrandMark />
         <div className="min-w-0">
@@ -165,11 +167,11 @@ function Sidebar({ items }: { items: NavItem[] }) {
                     active ? 'bg-sidebar-fg/10 font-semibold text-sidebar-fg' : 'font-medium text-sidebar-fg/60 hover:bg-sidebar-fg/5 hover:text-sidebar-fg',
                   )}
                 >
-                  {active && <span aria-hidden="true" className="absolute inset-y-2 start-0 w-[3px] rounded-full bg-brand shadow-[0_0_12px_var(--brand-primary)]" />}
+                  {active && <span aria-hidden="true" className="absolute inset-y-2 start-0 w-[3px] rounded-full bg-brand-accent shadow-[0_0_10px_var(--brand-accent)]" />}
                   <item.icon className={cn('size-[18px]', active ? 'text-sidebar-fg' : 'text-sidebar-fg/55 group-hover:text-sidebar-fg/80')} aria-hidden="true" />
                   <span className="flex-1">{t(item.key)}</span>
                   {badge > 0 && (
-                    <span className="min-w-5 rounded-full bg-brand px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums text-on-brand">{badge > 99 ? '99+' : badge}</span>
+                    <span className="min-w-5 rounded-full bg-brand-accent px-1.5 py-0.5 text-center text-[11px] font-bold tabular-nums text-on-brand-accent">{badge > 99 ? '99+' : badge}</span>
                   )}
                 </Link>
               );
