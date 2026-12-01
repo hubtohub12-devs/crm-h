@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { AlertTriangle, CalendarCheck, ChevronRight, Timer, UserPlus } from 'lucide-react';
-import { LeadsAreaChart } from '@/components/crm/ReportCharts';
 import { useHomeSummary, useReport } from '@/hooks/queries/work';
 import { useAllDeals, useMemberNames, usePipelines } from '@/hooks/queries/crm';
 import { useWorkspaceSettings } from '@/hooks/useWorkspaceSettings';
@@ -22,6 +22,12 @@ import { Suspense } from 'react';
 import { SampleDataBanner } from '@/components/crm/SampleDataBanner';
 import { Segmented } from '@/components/motion/Segmented';
 import { CountUp } from '@/components/motion/CountUp';
+
+// The chart library is large; load it after the numbers so Home paints fast.
+const LeadsAreaChart = dynamic(() => import('@/components/crm/ReportCharts').then((m) => m.LeadsAreaChart), {
+  ssr: false,
+  loading: () => <CardSkeleton className="h-full rounded-xl" />,
+});
 
 export default function HomePage() {
   const t = useTranslations('home');
