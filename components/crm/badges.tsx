@@ -100,10 +100,13 @@ export function OwnerAvatar({ name, userId, className }: { name: string | null |
   );
 }
 
-/** A distinct colour per pipeline stage (by position); won/lost are fixed. */
-const STAGE_TONES = ['bg-sky-500', 'bg-indigo-500', 'bg-violet-500', 'bg-fuchsia-500', 'bg-amber-500', 'bg-cyan-500', 'bg-teal-500'];
+/**
+ * Stage colour: one brand hue that deepens as deals move forward, so the
+ * pipeline reads as progress rather than a rainbow. Won/lost are fixed.
+ */
+const STAGE_TONES = ['bg-brand/25', 'bg-brand/40', 'bg-brand/55', 'bg-brand/70', 'bg-brand/85', 'bg-brand'];
 export function stageTone(index: number, kind: 'open' | 'won' | 'lost' = 'open'): string {
-  if (kind === 'won') return 'bg-emerald-500';
-  if (kind === 'lost') return 'bg-gray-400';
-  return STAGE_TONES[index % STAGE_TONES.length];
+  if (kind === 'won') return 'bg-emerald-600';
+  if (kind === 'lost') return 'bg-gray-300';
+  return STAGE_TONES[Math.min(index, STAGE_TONES.length - 1)];
 }

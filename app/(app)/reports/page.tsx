@@ -147,8 +147,9 @@ export default function ReportsPage() {
       ]
     : [];
 
-  const SortHeader = ({ k, label, end }: { k: SortKey; label: string; end?: boolean }) => (
-    <th scope="col" aria-sort={sort.key === k ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'} className={cn('px-3 py-2 font-medium', end ? 'text-end' : 'text-start')}>
+  // A render helper, not a component: a component defined here would remount every render.
+  const sortHeader = (k: SortKey, label: string, end?: boolean) => (
+    <th key={k} scope="col" aria-sort={sort.key === k ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'} className={cn('px-3 py-2 font-medium', end ? 'text-end' : 'text-start')}>
       <button type="button" onClick={() => setSort((p) => ({ key: k, dir: p.key === k ? (p.dir === 1 ? -1 : 1) : -1 }))} aria-label={t('sortBy', { column: label })} className="inline-flex min-h-9 items-center gap-1 hover:text-gray-900">
         {label}
         <ArrowDownUp className="size-3" aria-hidden="true" />
@@ -235,10 +236,10 @@ export default function ReportsPage() {
         <>
           <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
             {[
-              { label: t('kpiNewLeads'), value: sources.data ? formatNumber(sources.data.total, s) : null, hint: t('kpiNewLeadsHint'), icon: UserPlus, tile: 'from-sky-500 to-blue-600', spark: true },
-              { label: t('kpiWonValue'), value: won.data ? formatMoneyValue(won.data.total, s, { compact: true }) : null, hint: won.data ? t('kpiWonValueHint', { count: won.data.total_deals }) : '', icon: Trophy, tile: 'from-emerald-500 to-teal-600' },
-              { label: t('kpiConversion'), value: funnel.data ? formatPercent(funnel.data.win_rate_pct === null ? null : funnel.data.win_rate_pct / 100, s) : null, hint: t('kpiConversionHint'), icon: Target, tile: 'from-violet-500 to-indigo-600' },
-              { label: t('kpiSpeed'), value: speed.data ? formatDuration(speed.data.overall?.median_seconds ?? null, s) : null, hint: t('kpiSpeedHint'), icon: Timer, tile: 'from-amber-400 to-orange-500' },
+              { label: t('kpiNewLeads'), value: sources.data ? formatNumber(sources.data.total, s) : null, hint: t('kpiNewLeadsHint'), icon: UserPlus, spark: true },
+              { label: t('kpiWonValue'), value: won.data ? formatMoneyValue(won.data.total, s, { compact: true }) : null, hint: won.data ? t('kpiWonValueHint', { count: won.data.total_deals }) : '', icon: Trophy },
+              { label: t('kpiConversion'), value: funnel.data ? formatPercent(funnel.data.win_rate_pct === null ? null : funnel.data.win_rate_pct / 100, s) : null, hint: t('kpiConversionHint'), icon: Target },
+              { label: t('kpiSpeed'), value: speed.data ? formatDuration(speed.data.overall?.median_seconds ?? null, s) : null, hint: t('kpiSpeedHint'), icon: Timer },
             ].map((k) =>
               k.value === null ? (
                 <CardSkeleton key={k.label} className="h-[132px] rounded-2xl" />
@@ -246,7 +247,7 @@ export default function ReportsPage() {
                 <div key={k.label} className="flex min-h-[132px] flex-col justify-between rounded-2xl border bg-card p-4 shadow-raised">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-medium text-gray-600 lg:text-sm">{k.label}</p>
-                    <span className={cn('grid size-9 place-items-center rounded-xl bg-gradient-to-br text-white shadow-card', k.tile)} aria-hidden="true"><k.icon className="size-[18px]" /></span>
+                    <span className="grid size-9 place-items-center rounded-xl bg-gray-50 text-gray-600 ring-1 ring-gray-200/70" aria-hidden="true"><k.icon className="size-[18px]" /></span>
                   </div>
                   <p className="font-heading text-[28px] leading-none font-bold tracking-tight tabular-nums text-gray-900">{k.value}</p>
                   {k.spark && dailyTotals.length > 1 ? <Sparkline values={dailyTotals} className="h-8" /> : <p className="truncate text-xs text-gray-600">{k.hint}</p>}
@@ -382,13 +383,13 @@ export default function ReportsPage() {
                 <table className="w-full min-w-[720px] text-sm">
                   <thead className="bg-gray-50/80 text-xs text-gray-600 uppercase">
                     <tr>
-                      <SortHeader k="agent_name" label={t('colAgent')} />
-                      <SortHeader k="assigned" label={t('colAssigned')} end />
-                      <SortHeader k="contacted" label={t('colContacted')} end />
-                      <SortHeader k="follow_ups_done" label={t('colFollowUps')} end />
-                      <SortHeader k="overdue" label={t('colOverdue')} end />
-                      <SortHeader k="deals_won" label={t('colWon')} end />
-                      <SortHeader k="won_value" label={t('colWonValue')} end />
+                      {sortHeader('agent_name', t('colAgent'))}
+                      {sortHeader('assigned', t('colAssigned'), true)}
+                      {sortHeader('contacted', t('colContacted'), true)}
+                      {sortHeader('follow_ups_done', t('colFollowUps'), true)}
+                      {sortHeader('overdue', t('colOverdue'), true)}
+                      {sortHeader('deals_won', t('colWon'), true)}
+                      {sortHeader('won_value', t('colWonValue'), true)}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">

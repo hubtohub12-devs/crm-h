@@ -89,15 +89,28 @@ export function StackedTrend({ data, series, caption }: { data: Record<string, n
       </ul>
       <div className="h-60">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 4, right: 12, bottom: 0, left: -12 }}>
-            <CartesianGrid vertical={false} stroke="var(--color-gray-100)" />
-            <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} minTickGap={24} />
-            <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} width={40} />
-            <Tooltip content={<StackTooltip series={series} />} cursor={{ stroke: 'var(--color-gray-300)' }} />
-            {series.map((s, i) => (
-              <Area key={s.key} type="monotone" dataKey={s.key} stackId="1" stroke="#fff" strokeWidth={1.5} fill={color(i, s.key)} fillOpacity={0.85} isAnimationActive={false} />
-            ))}
-          </AreaChart>
+          {/* An area needs at least three points to read as a trend; short ranges get stacked bars. */}
+          {data.length < 3 ? (
+            <BarChart data={data} margin={{ top: 4, right: 12, bottom: 0, left: -12 }} barCategoryGap="35%">
+              <CartesianGrid vertical={false} stroke="var(--color-gray-100)" />
+              <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} />
+              <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} width={40} />
+              <Tooltip content={<StackTooltip series={series} />} cursor={{ fill: 'var(--color-gray-50)' }} />
+              {series.map((s, i) => (
+                <Bar key={s.key} dataKey={s.key} stackId="1" fill={color(i, s.key)} maxBarSize={72} radius={i === series.length - 1 ? [6, 6, 0, 0] : 0} isAnimationActive={false} />
+              ))}
+            </BarChart>
+          ) : (
+            <AreaChart data={data} margin={{ top: 4, right: 12, bottom: 0, left: -12 }}>
+              <CartesianGrid vertical={false} stroke="var(--color-gray-100)" />
+              <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} minTickGap={24} />
+              <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} width={40} />
+              <Tooltip content={<StackTooltip series={series} />} cursor={{ stroke: 'var(--color-gray-300)' }} />
+              {series.map((s, i) => (
+                <Area key={s.key} type="monotone" dataKey={s.key} stackId="1" stroke="#fff" strokeWidth={1.5} fill={color(i, s.key)} fillOpacity={0.85} isAnimationActive={false} />
+              ))}
+            </AreaChart>
+          )}
         </ResponsiveContainer>
       </div>
       <SrTable caption={caption} rows={data.map((d) => [String(d.label), series.map((s) => `${s.label}: ${d[s.key] ?? 0}`).join(', ')])} />
