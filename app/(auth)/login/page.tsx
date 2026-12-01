@@ -16,10 +16,6 @@ import { isApiError } from '@/lib/api/client';
 import { useSession } from '@/lib/auth/SessionProvider';
 import { EMAIL_RE, safeNext } from '@/lib/auth/safe-next';
 import { useBranding } from '@/lib/theme/BrandingProvider';
-import { mockMode } from '@/mocks/mode';
-
-// Seeded demo owner (mocks/db.ts). Only offered while the whole API is mocked.
-const DEMO = { email: 'sarah@example.com', password: 'demo1234' };
 
 export default function LoginPage() {
   return (
@@ -46,8 +42,7 @@ function Login() {
   }, [hydrated, session, router, next]);
 
   const login = useMutation({
-    mutationFn: (creds?: { email: string; password: string }) =>
-      signInWithPassword((creds?.email ?? email).trim(), creds?.password ?? password),
+    mutationFn: () => signInWithPassword(email.trim(), password),
     meta: { silent: true },
     onSuccess: (r) => {
       signIn(r);
@@ -83,7 +78,7 @@ function Login() {
         onSubmit={(ev) => {
           ev.preventDefault();
           setSubmitted(true);
-          if (EMAIL_RE.test(email.trim()) && password) login.mutate(undefined);
+          if (EMAIL_RE.test(email.trim()) && password) login.mutate();
         }}
       >
         <div className="space-y-1.5">
@@ -121,25 +116,6 @@ function Login() {
             {t('createAccount')}
           </Link>
         </p>
-        {mockMode() === 'all' && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-gray-300 bg-white px-4 py-3">
-            <p className="min-w-0 text-xs leading-relaxed text-gray-600">{t('demoHint')}</p>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 shrink-0"
-              disabled={login.isPending}
-              onClick={() => {
-                setEmail(DEMO.email);
-                setPassword(DEMO.password);
-                setSubmitted(false);
-                login.mutate(DEMO);
-              }}
-            >
-              {t('useDemo')}
-            </Button>
-          </div>
-        )}
       </form>
     </AuthPage>
   );
