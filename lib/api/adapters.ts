@@ -92,12 +92,28 @@ export function adaptBrandingConfig(b: Raw = {}): Branding {
   };
 }
 
+/** Name the house partner was seeded with before the HTH Solutions brand. */
+const LEGACY_HOUSE_NAMES = ['Hub CRM'];
+
+/**
+ * The house partner is HTH Solutions. While its stored branding is still the
+ * original seed (legacy name, no logo), show the HTH brand instead; a house
+ * brand edited in Settings, or any partner brand, is used as stored.
+ */
+export function withHouseBrand(b: Raw = {}, isHouse: boolean): Raw {
+  const untouched = !b.logoUrl && (!b.appName || LEGACY_HOUSE_NAMES.includes(b.appName));
+  if (!isHouse || !untouched) return b;
+  const rest = { ...b };
+  for (const k of ['appName', 'primaryColor', 'accentColor', 'logoText']) delete rest[k];
+  return rest;
+}
+
 export function adaptResolvedBranding(r: Raw): ResolvedBranding {
   return {
     partner: r.partner,
     workspace_id: r.workspace?.id ?? null,
     matched_domain: r.matched_domain ?? null,
-    branding: adaptBrandingConfig(r.branding),
+    branding: adaptBrandingConfig(withHouseBrand(r.branding, Boolean(r.partner?.is_house))),
   };
 }
 

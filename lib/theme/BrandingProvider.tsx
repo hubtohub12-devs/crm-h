@@ -74,7 +74,7 @@ export function BrandingProvider({
       link.dataset.brand = 'true';
       document.head.appendChild(link);
     }
-    link.href = branding.faviconUrl || initialsFavicon(branding.logoText, palette['--brand-primary'], palette['--brand-on-primary']);
+    link.href = branding.faviconUrl || (branding.logoUrl?.startsWith('/brand/hth') ? branding.logoUrl : null) || initialsFavicon(branding.logoText, palette['--brand-primary'], palette['--brand-on-primary']);
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (meta) meta.content = palette['--brand-primary'];
   }, [branding, q.isLoading]);
