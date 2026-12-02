@@ -1,4 +1,5 @@
 import { generatePalette } from '@/lib/theme/palette';
+import { withHouseBrand } from '@/lib/api/adapters';
 
 export interface ServerBrand {
   appName: string;
@@ -18,7 +19,10 @@ export async function brandForRequest(req: Request): Promise<ServerBrand> {
   let b: Record<string, string | undefined> = {};
   try {
     const res = await fetch(`${url.origin}/api/v1/branding?host=${encodeURIComponent(url.hostname)}`, { cache: 'no-store' });
-    if (res.ok) b = ((await res.json()) as { branding?: Record<string, string> }).branding ?? {};
+    if (res.ok) {
+      const r = (await res.json()) as { branding?: Record<string, string>; partner?: { is_house?: boolean } };
+      b = withHouseBrand(r.branding ?? {}, Boolean(r.partner?.is_house)) as Record<string, string>;
+    }
   } catch {
     // Fall back to neutral defaults.
   }
