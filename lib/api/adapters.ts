@@ -76,13 +76,13 @@ const MODULES: ModuleKey[] = ['home', 'leads', 'pipeline', 'follow_ups', 'inbox'
 
 export function adaptBrandingConfig(b: Raw = {}): Branding {
   return {
-    appName: b.appName ?? 'CRM',
+    // With no branding at all, the app wears the HTH Solutions house brand.
+    appName: b.appName ?? 'HTH CRM',
     tagline: b.tagline ?? '',
-    primaryColor: b.primaryColor ?? '#4F46E5',
-    // TODO(branding): accentColor, supportEmail, hideModules, logoUrl, faviconUrl (brief §12.8)
-    accentColor: b.accentColor ?? null,
-    logoText: b.logoText ?? (b.appName ?? 'CRM').slice(0, 2).toUpperCase(),
-    logoUrl: b.logoUrl ?? null,
+    primaryColor: b.primaryColor ?? '#1B1F2A',
+    accentColor: b.accentColor ?? (b.primaryColor ? null : '#C8952E'),
+    logoText: b.logoText ?? (b.appName ?? 'HTH').slice(0, 2).toUpperCase(),
+    logoUrl: b.logoUrl ?? (b.appName ? null : '/brand/hth-mark.svg'),
     faviconUrl: b.faviconUrl ?? null,
     supportWhatsapp: b.supportWhatsapp ?? null,
     supportEmail: b.supportEmail ?? null,

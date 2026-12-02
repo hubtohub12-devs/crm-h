@@ -2,10 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { AlertTriangle, CalendarCheck, ChevronRight, Plus, Timer, UserPlus } from 'lucide-react';
-import { openQuickAdd } from '@/lib/ui-store';
-import { LeadsAreaChart } from '@/components/crm/ReportCharts';
+import { AlertTriangle, CalendarCheck, ChevronRight, Timer, UserPlus } from 'lucide-react';
 import { useHomeSummary, useReport } from '@/hooks/queries/work';
 import { useAllDeals, useMemberNames, usePipelines } from '@/hooks/queries/crm';
 import { useWorkspaceSettings } from '@/hooks/useWorkspaceSettings';
@@ -24,6 +23,12 @@ import { SampleDataBanner } from '@/components/crm/SampleDataBanner';
 import { Segmented } from '@/components/motion/Segmented';
 import { CountUp } from '@/components/motion/CountUp';
 
+// The chart library is large; load it after the numbers so Home paints fast.
+const LeadsAreaChart = dynamic(() => import('@/components/crm/ReportCharts').then((m) => m.LeadsAreaChart), {
+  ssr: false,
+  loading: () => <CardSkeleton className="h-full rounded-xl" />,
+});
+
 export default function HomePage() {
   const t = useTranslations('home');
   const { me } = useSession();
@@ -32,7 +37,6 @@ export default function HomePage() {
   const team = can('home.team');
   const [scope, setScope] = useState<'me' | 'team'>(team ? 'team' : 'me');
   const summary = useHomeSummary(team ? scope : 'me');
-  const { canWrite } = usePermissions();
 
   const hour = zonedParts(new Date(), s.timezone).hour;
   const greeting = hour < 12 ? 'greetingMorning' : hour < 18 ? 'greetingAfternoon' : 'greetingEvening';
@@ -54,13 +58,7 @@ export default function HomePage() {
               </p>
             )}
             <div className="mt-5 flex flex-wrap gap-2">
-              {canWrite && (
-                <button type="button" onClick={() => openQuickAdd()} className="press inline-flex h-11 items-center gap-2 rounded-[10px] bg-white px-4 text-sm font-semibold text-gray-900 shadow-raised hover:bg-gray-50">
-                  <Plus className="size-4" aria-hidden="true" />
-                  {t('heroAdd')}
-                </button>
-              )}
-              <Link href="/follow-ups" className="press inline-flex h-11 items-center gap-2 rounded-[10px] bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 backdrop-blur hover:bg-white/15">
+              <Link href="/follow-ups" className="press inline-flex h-11 items-center gap-2 rounded-[10px] bg-white px-4 text-sm font-semibold text-gray-900 shadow-raised hover:bg-gray-50">
                 <CalendarCheck className="size-4" aria-hidden="true" />
                 {t('heroFollowUps')}
               </Link>
@@ -117,10 +115,10 @@ function Kpis({ data }: { data?: HomeSummary }) {
   }
   const num = (n: number) => formatNumber(n, s);
   const items = [
-    { label: t('overdue'), value: <CountUp value={data.tasks.overdue} format={num} />, icon: AlertTriangle, tile: 'from-red-500 to-rose-600', tone: data.tasks.overdue > 0 ? 'text-red-700' : 'text-gray-900', hint: data.tasks.overdue > 0 ? t('kpiOverdueHint') : t('kpiOverdueNone'), href: '/follow-ups?tab=overdue' },
-    { label: t('dueToday'), value: <CountUp value={data.tasks.due_today} format={num} />, icon: CalendarCheck, tile: 'from-brand to-brand-ink', tone: 'text-gray-900', hint: t('kpiDueHint'), href: '/follow-ups' },
-    { label: t('newToday'), value: <CountUp value={data.leads.new_today} format={num} />, icon: UserPlus, tile: 'from-emerald-500 to-teal-600', tone: 'text-gray-900', hint: t('kpiNewHint', { count: data.leads.awaiting_first_response }), href: '/leads' },
-    { label: t('speedToLead'), value: formatDuration(data.speed_to_lead_today.median_seconds, s), icon: Timer, tile: 'from-amber-400 to-orange-500', tone: 'text-gray-900', hint: t('kpiSpeedHint'), href: '/reports', title: t('speedHint') },
+    { label: t('overdue'), value: <CountUp value={data.tasks.overdue} format={num} />, icon: AlertTriangle, tile: data.tasks.overdue > 0 ? 'bg-red-50 text-red-600 ring-red-100' : undefined, tone: data.tasks.overdue > 0 ? 'text-red-700' : 'text-gray-900', hint: data.tasks.overdue > 0 ? t('kpiOverdueHint') : t('kpiOverdueNone'), href: '/follow-ups?tab=overdue' },
+    { label: t('dueToday'), value: <CountUp value={data.tasks.due_today} format={num} />, icon: CalendarCheck, tone: 'text-gray-900', hint: t('kpiDueHint'), href: '/follow-ups' },
+    { label: t('newToday'), value: <CountUp value={data.leads.new_today} format={num} />, icon: UserPlus, tone: 'text-gray-900', hint: t('kpiNewHint', { count: data.leads.awaiting_first_response }), href: '/leads' },
+    { label: t('speedToLead'), value: formatDuration(data.speed_to_lead_today.median_seconds, s), icon: Timer, tone: 'text-gray-900', hint: t('kpiSpeedHint'), href: '/reports', title: t('speedHint') },
   ];
   return (
     <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
@@ -128,7 +126,7 @@ function Kpis({ data }: { data?: HomeSummary }) {
         <Link key={k.label} href={k.href} title={k.title} className="lift group flex min-h-[132px] flex-col justify-between rounded-2xl border bg-card p-4 shadow-raised lg:p-5">
           <span className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-gray-600 lg:text-sm">{k.label}</span>
-            <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white shadow-card', k.tile)} aria-hidden="true">
+            <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl ring-1', 'tile' in k && k.tile ? k.tile : 'bg-gray-50 text-gray-600 ring-gray-200/70')} aria-hidden="true">
               <k.icon className="size-[18px]" />
             </span>
           </span>
@@ -191,7 +189,7 @@ function LeadsTrend() {
                   <span className="font-semibold tabular-nums">{formatNumber(x.leads, s)}</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-gray-100">
-                  <div className="h-full rounded-full bg-gradient-to-r from-brand to-brand-accent" style={{ width: `${Math.max(4, (x.leads / max) * 100)}%` }} />
+                  <div className="h-full rounded-full bg-brand" style={{ width: `${Math.max(4, (x.leads / max) * 100)}%` }} />
                 </div>
               </li>
             ))}

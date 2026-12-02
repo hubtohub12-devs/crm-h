@@ -70,7 +70,7 @@ export interface MockDb {
   otp: Record<string, string>;
 }
 
-const VERSION = 3;
+const VERSION = 4;
 const STORAGE_KEY = 'crm.mockdb.v' + VERSION;
 const MAX_AGE_MS = 6 * 3600_000;
 
@@ -138,7 +138,8 @@ const WS_SEEDS: WsSeed[] = [
     id: IDS.wsUS, partner_id: IDS.partnerHouse, name: 'US Realty', template: 'real_estate', country: 'US', contacts: 1200, dealValue: [180_000, 1_400_000],
     owner: IDS.owner, manager: IDS.usManager, agents: [IDS.usAgent, IDS.usAgent2], sources: ['website', 'facebook', 'zillow', 'referral', 'walk_in', 'manual'],
     first: FIRST, last: LAST, phone: (_r, i) => `+1212555${pad(1000 + (i % 9000), 4)}`,
-    branding: { appName: 'US Realty CRM', logoText: 'US', primaryColor: '#1d4ed8', accentColor: '#f59e0b' },
+    // Inherits the HTH house brand (the demo's main workspace).
+    branding: {},
   },
   {
     id: IDS.wsAE, partner_id: IDS.partnerSky, name: 'Dubai Homes', template: 'real_estate', country: 'AE', contacts: 140, dealValue: [900_000, 9_000_000],
@@ -192,7 +193,7 @@ export function buildSeed(now = Date.now()): MockDb {
   ];
 
   const partners: MPartner[] = [
-    { id: IDS.partnerHouse, name: 'CRM Platform', slug: 'house', is_house: true, branding: { appName: 'LeadDesk', tagline: 'Respond faster. Close sooner.', logoText: 'LD', primaryColor: '#059669', accentColor: '#f97316', supportEmail: 'support@example.com', supportWhatsapp: '+12125550199' } },
+    { id: IDS.partnerHouse, name: 'HTH Solutions', slug: 'house', is_house: true, branding: { appName: 'HTH CRM', tagline: 'Respond faster. Close sooner.', logoText: 'HT', logoUrl: '/brand/hth-mark.svg', primaryColor: '#1B1F2A', accentColor: '#C8952E', supportEmail: 'support@example.com', supportWhatsapp: '+12125550199' } },
     { id: IDS.partnerSky, name: 'Skyline Partners', slug: 'skyline', is_house: false, branding: { appName: 'Skyline CRM', tagline: 'Every lead, answered.', logoText: 'SK', primaryColor: '#0e7490', accentColor: '#e11d48', supportEmail: 'help@skyline.example', supportWhatsapp: '+971501234567' } },
   ];
 

@@ -116,7 +116,6 @@ function Login() {
             {t('createAccount')}
           </Link>
         </p>
-        {process.env.NEXT_PUBLIC_API_MOCKING === 'all' && <p className="rounded-md bg-gray-100 px-3 py-2 text-center text-xs text-gray-700">{t('demoHint')}</p>}
       </form>
     </AuthPage>
   );

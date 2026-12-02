@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { USERS, isMobile, login, openQuickAdd } from './helpers';
+import { USERS, isMobile, login, openQuickAdd, signUp } from './helpers';
 
 // Brief Phase 16: the seven critical flows.
 
 test('1. login → onboarding → Home', async ({ page }) => {
-  // A phone the mock backend has never seen gets no workspace, so onboarding starts.
-  await login(page, '+12125559876', /\/onboarding/);
+  // A new account has no workspace, so onboarding starts.
+  await signUp(page, 'Alex Doe', `alex.${Date.now()}@example.com`);
   await page.getByRole('radio', { name: /Law firm/ }).click();
   await expect(page.getByText('Consultation booked')).toBeVisible();
   await page.getByRole('button', { name: 'Next', exact: true }).click();

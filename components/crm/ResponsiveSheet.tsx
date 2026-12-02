@@ -1,10 +1,10 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
+import { Drawer } from 'vaul';
 import { useTranslations } from 'next-intl';
 import { X, type LucideIcon } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
 
@@ -25,8 +25,8 @@ function Header({ icon: Icon, tone, title, description, Title, Description }: {
   tone: SheetTone;
   title: ReactNode;
   description?: ReactNode;
-  Title: typeof DialogTitle | typeof SheetTitle;
-  Description: typeof DialogDescription | typeof SheetDescription;
+  Title: ComponentType<{ className?: string; children?: ReactNode }>;
+  Description: ComponentType<{ className?: string; children?: ReactNode }>;
 }) {
   return (
     <div className="relative">
@@ -59,7 +59,7 @@ function Wash({ tone }: { tone: SheetTone }) {
   );
 }
 
-function CloseButton({ as: Close }: { as: typeof DialogClose | typeof SheetClose }) {
+function CloseButton({ as: Close }: { as: ComponentType<{ className?: string; children?: ReactNode; 'aria-label'?: string }> }) {
   const t = useTranslations('common');
   return (
     <Close
@@ -72,8 +72,8 @@ function CloseButton({ as: Close }: { as: typeof DialogClose | typeof SheetClose
 }
 
 /**
- * Bottom sheet on phones, dialog on desktop (brief: sheets for actions on
- * mobile, dialogs on desktop). Header with an icon tile and a tinted wash,
+ * Bottom sheet on phones (vaul: drag down to dismiss, keyboard-aware), dialog
+ * on desktop (brief: sheets for actions on mobile, dialogs on desktop). Header with an icon tile and a tinted wash,
  * scrolling body, and a footer pinned to the bottom.
  */
 export function ResponsiveSheet({
@@ -125,17 +125,25 @@ export function ResponsiveSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" showCloseButton={false} className={cn('flex max-h-[92dvh] flex-col gap-0 overflow-hidden rounded-t-[28px] border-0 p-0 shadow-sheet', className)}>
-        <Wash tone={tone} />
-        <CloseButton as={SheetClose} />
-        <div className="relative px-5 pt-3 pb-4">
-          <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-gray-300" aria-hidden="true" />
-          <Header icon={icon} tone={tone} title={title} description={description} Title={SheetTitle} Description={SheetDescription} />
-        </div>
-        <div className="relative min-h-0 flex-1 overflow-y-auto px-5 pb-4">{children}</div>
-        {footer && <div className="flex flex-col gap-2 border-t bg-white/95 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">{footer}</div>}
-      </SheetContent>
-    </Sheet>
+    <Drawer.Root open={open} onOpenChange={onOpenChange} repositionInputs>
+      <Drawer.Portal>
+        <Drawer.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]" />
+        <Drawer.Content
+          className={cn(
+            'fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-[28px] bg-white shadow-sheet outline-none',
+            className,
+          )}
+        >
+          <Wash tone={tone} />
+          <CloseButton as={Drawer.Close} />
+          <div className="relative px-5 pt-3 pb-4">
+            <Drawer.Handle className="mx-auto! mb-4 h-1.5! w-10! bg-gray-300!" />
+            <Header icon={icon} tone={tone} title={title} description={description} Title={Drawer.Title} Description={Drawer.Description} />
+          </div>
+          <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">{children}</div>
+          {footer && <div className="relative flex flex-col gap-2 border-t bg-white/95 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">{footer}</div>}
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }

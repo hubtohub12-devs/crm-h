@@ -22,14 +22,16 @@ export async function brandForRequest(req: Request): Promise<ServerBrand> {
   } catch {
     // Fall back to neutral defaults.
   }
-  const palette = generatePalette(b.primaryColor);
-  const appName = b.appName || 'CRM';
+  // No partner branding: the HTH Solutions house brand.
+  const house = !b.appName && !b.primaryColor && !b.logoUrl;
+  const palette = generatePalette(b.primaryColor || '#1B1F2A');
+  const appName = b.appName || 'HTH CRM';
   return {
     appName,
     shortName: appName.length > 12 ? (b.logoText || appName.slice(0, 12)) : appName,
     logoText: (b.logoText || appName.slice(0, 2)).slice(0, 2).toUpperCase(),
     primary: palette['--brand-primary'],
     onPrimary: palette['--brand-on-primary'],
-    logoUrl: b.logoUrl || null,
+    logoUrl: b.logoUrl || (house ? '/brand/hth-mark.svg' : null),
   };
 }

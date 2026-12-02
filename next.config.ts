@@ -16,6 +16,8 @@ const withSerwist = withSerwistInit({
 const hasDb = Boolean(process.env.SUPABASE_DB_URL || process.env.DATABASE_URL);
 
 const nextConfig: NextConfig = {
+  // The floating "N" badge overlaps the sidebar user card in demos; errors still show.
+  devIndicators: false,
   reactStrictMode: true,
   eslint: {
     ignoreDuringBuilds: true,

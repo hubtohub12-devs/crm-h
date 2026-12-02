@@ -39,7 +39,7 @@ export function DealCard({
       <MoneyText value={deal.value} className="mt-2.5 block font-heading text-lg font-bold tracking-tight text-gray-900" />
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
         <span className={cn('rounded-md px-1.5 py-0.5', days >= 14 ? 'bg-amber-50 text-amber-800' : 'bg-gray-100 text-gray-700')}>{t('daysInStage', { count: days })}</span>
-        <span className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5', overdue ? 'bg-red-50 text-red-700' : deal.next_task_due_at ? 'bg-brand-surface text-brand-ink' : 'bg-amber-50 text-amber-800')}>
+        <span className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5', overdue ? 'bg-red-50 text-red-700' : deal.next_task_due_at ? 'bg-brand-surface text-brand-ink' : 'bg-gray-100 text-gray-600')}>
           <CalendarClock className="size-3" aria-hidden="true" />
           {deal.next_task_due_at ? (
             <>
